@@ -109,7 +109,16 @@ CREATE TABLE dbo.ControlLimits (
     CONSTRAINT FK_ControlLimits_TaxSystems
         FOREIGN KEY (TaxSystemCode) REFERENCES dbo.TaxSystems (Code),
     CONSTRAINT FK_ControlLimits_PaymentTypes
-        FOREIGN KEY (PaymentTypeId) REFERENCES dbo.PaymentTypes (Id)
+        FOREIGN KEY (PaymentTypeId) REFERENCES dbo.PaymentTypes (Id),
+
+    CONSTRAINT CK_ControlLimits_ValidPeriod
+        CHECK (ValidTo IS NULL OR ValidTo >= ValidFrom),
+        
+    CONSTRAINT CK_ControlLimits_SingleValue
+        CHECK (
+            (AmountKopecks IS NOT NULL AND DecimalValue IS NULL) OR
+            (AmountKopecks IS NULL AND DecimalValue IS NOT NULL)
+        )
 );
 
 IF NOT EXISTS (
@@ -119,3 +128,4 @@ IF NOT EXISTS (
 CREATE INDEX IX_ControlLimits_Param_Period
     ON dbo.ControlLimits (ParameterTypeId, ValidFrom, ValidTo)
     INCLUDE (SellerInn, TaxSystemCode, PaymentTypeId, AmountKopecks, DecimalValue, IsActive);
+
