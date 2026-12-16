@@ -73,3 +73,17 @@ CREATE TABLE dbo.ReceiptPayments (
     CONSTRAINT FK_ReceiptPayments_PaymentTypes
         FOREIGN KEY (PaymentTypeId) REFERENCES dbo.PaymentTypes (Id)
 );
+
+
+
+IF OBJECT_ID(N'dbo.LimitParameterTypes', N'U') IS NULL
+CREATE TABLE dbo.LimitParameterTypes (
+    Id INT NOT NULL PRIMARY KEY,
+    Code NVARCHAR(50) NOT NULL,
+    Name NVARCHAR(150) NOT NULL,
+    UnitType NVARCHAR(20) NOT NULL,
+    Description NVARCHAR(500) NULL,
+    CONSTRAINT UQ_LimitParameterTypes_Code UNIQUE (Code),
+    CONSTRAINT CK_LimitParameterTypes_UnitType 
+        CHECK (UnitType IN (N'KOPECKS', N'PERCENT', N'COUNT'))
+);
