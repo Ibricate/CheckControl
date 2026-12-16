@@ -11,10 +11,10 @@
 
 1. Подключитесь к `(localdb)\MSSQLLocalDB` через **Вид → Обозреватель объектов SQL Server** в Visual Studio (или через SSMS) и создайте пустую базу `CharlieFinanceDb`.
 2. Откройте новое окно запроса для базы `CharlieFinanceDb` и выполните файлы строго по порядку:
-   1. `001_create_tables.sql` — создаёт таблицы (`TaxSystems`, `PaymentTypes`, `Receipts`, `ReceiptItems`, `ReceiptPayments`, `LimitParameterTypes`) и индексы.
+   1. `001_create_tables.sql` — создаёт таблицы (`TaxSystems`, `PaymentTypes`, `Receipts`, `ReceiptItems`, `ReceiptPayments`, `LimitParameterTypes`, `ControlLimits`) и индексы.
    2. `002_seed_dictionaries.sql` — заполняет справочники СНО и видов оплаты.
 
-Оба скрипта безопасны при повторном запуске: существующие таблицы и записи справочников не дублируются.
+Оба скрипта безопасны при повторном запуске: существующие таблицы и записи справочников не дублируются. 
 
 ## Соглашения по данным
 

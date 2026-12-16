@@ -87,3 +87,35 @@ CREATE TABLE dbo.LimitParameterTypes (
     CONSTRAINT CK_LimitParameterTypes_UnitType 
         CHECK (UnitType IN (N'KOPECKS', N'PERCENT', N'COUNT'))
 );
+
+
+IF OBJECT_ID(N'dbo.ControlLimits', N'U') IS NULL
+CREATE TABLE dbo.ControlLimits (
+    Id INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    ParameterTypeId INT NOT NULL,
+    SellerInn NVARCHAR(12) NULL,
+    TaxSystemCode INT NULL,
+    PaymentTypeId INT NULL,
+    AmountKopecks BIGINT NULL,
+    DecimalValue DECIMAL(18, 4) NULL,
+    ValidFrom DATETIMEOFFSET NOT NULL,
+    ValidTo DATETIMEOFFSET NULL,
+    IsActive BIT NOT NULL CONSTRAINT DF_ControlLimits_IsActive DEFAULT (1),
+    Comment NVARCHAR(256) NULL,
+    CreatedAt DATETIMEOFFSET NOT NULL CONSTRAINT DF_ControlLimits_CreatedAt DEFAULT (SYSDATETIMEOFFSET()),
+
+    CONSTRAINT FK_ControlLimits_ParameterTypes
+        FOREIGN KEY (ParameterTypeId) REFERENCES dbo.LimitParameterTypes (Id),
+    CONSTRAINT FK_ControlLimits_TaxSystems
+        FOREIGN KEY (TaxSystemCode) REFERENCES dbo.TaxSystems (Code),
+    CONSTRAINT FK_ControlLimits_PaymentTypes
+        FOREIGN KEY (PaymentTypeId) REFERENCES dbo.PaymentTypes (Id)
+);
+
+IF NOT EXISTS (
+    SELECT 1 FROM sys.indexes
+    WHERE name = N'IX_ControlLimits_Param_Period' AND object_id = OBJECT_ID(N'dbo.ControlLimits')
+)
+CREATE INDEX IX_ControlLimits_Param_Period
+    ON dbo.ControlLimits (ParameterTypeId, ValidFrom, ValidTo)
+    INCLUDE (SellerInn, TaxSystemCode, PaymentTypeId, AmountKopecks, DecimalValue, IsActive);
